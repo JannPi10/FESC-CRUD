@@ -1,0 +1,51 @@
+services:
+  # SQL Server Database
+  sqlserver:
+    image: mcr.microsoft.com/mssql/server:2022-latest
+    environment:
+      SA_PASSWORD: "FescPassword123!"
+      ACCEPT_EULA: "Y"
+    ports:
+      - "1433:1433"
+    volumes:
+      - sqlserver_data:/var/opt/mssql
+    networks:
+      - fesc-network
+
+  # Backend API
+  backend:
+    build:
+      context: ./Backend
+      dockerfile: Dockerfile
+    ports:
+      - "5000:5000"
+    environment:
+      - ASPNETCORE_ENVIRONMENT=Production
+      - ConnectionStrings__DefaultConnection=Server=sqlserver,1433;Database=FescDb;User Id=sa;Password=FescPassword123!;TrustServerCertificate=true;
+      - JwtSettings__SecretKey=2a3da2399ec2fcb5f1ff41a2bf1bfd810c1e1d65d4726684203702057b587bf1
+      - JwtSettings__ExpiryMinutes=60
+    depends_on:
+      - sqlserver
+    networks:
+      - fesc-network
+
+  # Frontend
+  frontend:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    ports:
+      - "4200:80"
+    environment:
+      - API_URL=/api
+    depends_on:
+      - backend
+    networks:
+      - fesc-network
+
+volumes:
+  sqlserver_data:
+
+networks:
+  fesc-network:
+    driver: bridge

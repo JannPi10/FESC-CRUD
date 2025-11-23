@@ -1,0 +1,11 @@
+bin
+obj
+.git
+.gitignore
+.vscode
+.idea
+*.user
+*.swp
+*.swo
+*~
+.DS_Store
